@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:taniuk-lab:schemas:tlab-workspace-v1",
+  "title": "Taniuk Lab portable workspace session",
+  "description": "Portable, versioned envelope for a Taniuk Lab work session. The native data inside data remains specific to workspaceType and is not restricted to Taniuk Lab for reuse.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "id", "workspaceType", "name", "createdAt", "data", "assetFiles", "undoStack", "redoStack"],
+  "properties": {
+    "format": {"const": "taniuk-lab-workspace"},
+    "schemaVersion": {"const": 1},
+    "id": {"type": "string", "minLength": 1},
+    "workspaceType": {"enum": ["catalog", "virgula", "tracks", "project", "audio", "concept"]},
+    "name": {"type": "string"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "data": {"type": "object", "description": "Versioned module-specific data. Binary values are represented by $tlabBinary references to entries in the ZIP."},
+    "assetFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "name", "type", "size"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "pattern": "^assets/[^/]+$"},
+          "name": {"type": "string"},
+          "type": {"type": "string"},
+          "size": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "undoStack": {"type": "array", "maxItems": 40},
+    "redoStack": {"type": "array", "maxItems": 40}
+  },
+  "additionalProperties": false
+}

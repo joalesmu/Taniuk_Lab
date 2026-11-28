@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#203E62">
+  <meta name="description" content="Taniuk Lab: herramientas comunitarias para traducir, procesar, relacionar y compartir materiales lingüísticos.">
+  <script>
+    try {
+      const p = JSON.parse(localStorage.getItem('taniuklab.ui.preferences.v1') || '{}');
+      document.documentElement.dataset.theme = p.theme || 'light';
+      document.documentElement.style.setProperty('--ui-scale', String([1,1.15,1.3,1.5].includes(Number(p.scale)) ? Number(p.scale) : 1));
+      document.documentElement.dataset.motion = p.reduceMotion ? 'reduced' : '';
+    } catch (_) {}
+  </script>
+  <title>Taniuk Lab · Herramientas de registro y traducción.</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/taniuk-lab.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/taniuk-lab.svg" alt="" class="brand-mark">
+      <div><strong>Taniuk Lab</strong><span>Herramientas de registro y traducción</span></div>
+    </div>
+    <div class="top-actions">
+      <span id="connectionState" class="connection"><i></i> Disponible sin conexión</span>
+      <span id="workspaceSaveState" class="connection" aria-live="polite">Sin proyecto activo</span>
+      <button class="button secondary" id="saveWorkspaceBtn" type="button" disabled>Guardar</button>
+      <button class="button secondary" id="saveWorkspaceVersionBtn" type="button" disabled>Crear respaldo</button>
+      <button class="button ghost" id="renameWorkspaceBtn" type="button" disabled>Renombrar</button>
+      <button class="button ghost history-button" id="undoWorkspaceBtn" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer (Ctrl+Z)" disabled><span aria-hidden="true">↶</span><span>Deshacer</span></button>
+      <button class="button ghost history-button" id="redoWorkspaceBtn" type="button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer (Ctrl+Mayús+Z)" disabled><span aria-hidden="true">↷</span><span>Rehacer</span></button>
+      <button class="icon-button" id="installBtn" hidden title="Instalar aplicación">↓</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Herramientas">
+      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Inicio</button>
+      <button class="nav-item" data-view="sessions"><span class="nav-icon">▣</span>Mis proyectos</button>
+      <div class="nav-label">ECOSISTEMA</div>
+      <button class="nav-item" data-view="catalog"><span class="nav-icon">▤</span>Catálogo Taniuk</button>
+      <button class="nav-item" data-view="virgula"><span class="nav-icon">≋</span>Traducción de Vírgula</button>
+      <button class="nav-item" data-view="tracks"><span class="nav-icon">♫</span>Revisión de grabaciones</button>
+      <div class="nav-label">TRABAJO INDEPENDIENTE</div>
+      <button class="nav-item" data-view="projects"><span class="nav-icon">文</span>Listas y textos</button>
+      <button class="nav-item" data-view="audio"><span class="nav-icon">◖</span>Procesamiento de audio</button>
+      <button class="nav-item" data-view="resources"><span class="nav-icon">▧</span>Recursos multimedia</button>
+      <div class="nav-label">CONFIGURACIÓN</div>
+      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Ajustes</button>
+      <div class="sidebar-bottom">
+        <span class="version">Prototipo 0.3.8 · local-first</span>
+        <span class="small-muted">Los archivos permanecen en tu dispositivo hasta que decidas compartirlos.</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="globalMessage" class="message" role="status" aria-live="polite" hidden></div>
+
+      <!-- AJUSTES -->
+      <section class="view" id="view-settings">
+        <div class="page-title">
+          <p class="eyebrow">PREFERENCIAS DE LA APLICACIÓN</p>
+          <h1>Ajustes</h1>
+          <p>Configura la apariencia y accesibilidad de Taniuk Lab, o prepara traducciones de su interfaz para compartirlas con otras personas.</p>
+        </div>
+
+        <div class="panel settings-accessibility">
+          <div class="section-heading"><div><h2>Accesibilidad y apariencia</h2><p class="small-muted">Los cambios se aplican de inmediato y se conservan en este navegador.</p></div></div>
+          <div class="settings-group">
+            <label class="settings-group-label">Tamaño de letra y controles</label>
+            <div class="settings-options" role="radiogroup" aria-label="Tamaño de letra">
+              <label><input type="radio" name="uiScale" value="1"><span>Normal</span></label>
+              <label><input type="radio" name="uiScale" value="1.15"><span>Grande</span></label>
+              <label><input type="radio" name="uiScale" value="1.3"><span>Muy grande</span></label>
+              <label><input type="radio" name="uiScale" value="1.5"><span>Máxima</span></label>
+            </div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-group-label">Colores</label>
+            <div class="settings-options" role="radiogroup" aria-label="Tema de color">
+              <label><input type="radio" name="uiTheme" value="light"><span>Claro</span></label>
+              <label><input type="radio" name="uiTheme" value="dark"><span>Oscuro</span></label>
+              <label><input type="radio" name="uiTheme" value="contrast"><span>Alto contraste</span></label>
+            </div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-options">
+              <label><input type="checkbox" id="uiReduceMotion"><span>Reducir movimiento</span></label>
+            </div>
+          </div>
+          <p class="small-muted">Las preferencias visuales son independientes del idioma de la interfaz y de las lenguas que se administran en los catálogos.</p>
+        </div>
+
+        <div class="panel ui-language-tools">
+          <div class="section-heading"><div><h2>Idioma de la aplicación</h2><p class="small-muted">La plantilla usa el mismo esquema CSV de contribución comunitaria que Vírgula. Los textos que aún no se traduzcan permanecen en español.</p></div></div>
+          <div class="form-grid ui-language-installed">
+            <label>Idioma activo
+              <select id="uiLanguageActive"><option value="es">Español (original)</option></select>
+            </label>
+            <div class="ui-language-active-actions">
+              <button class="button secondary" id="uiLanguageRemove" type="button" disabled>Desinstalar idioma</button>
+              <button class="button ghost" id="uiLanguageExitPreview" type="button" hidden>Salir de la prueba</button>
+            </div>
+          </div>
+          <div class="settings-language-tools">
+            <label>Partir de
+              <select id="uiLanguageBase"><option value="">Plantilla vacía (un idioma nuevo)</option></select>
+            </label>
+            <button class="button primary" id="uiLanguageExportTemplate" type="button">Descargar plantilla CSV</button>
+            <label class="button secondary file-button">Probar / abrir traducción CSV<input id="uiLanguageCsvFile" type="file" accept=".csv,text/csv"></label>
+            <label class="button secondary file-button">Instalar idioma desde JSON<input id="uiLanguageJsonFile" type="file" accept=".json,application/json"></label>
+            <button class="button ghost" id="uiLanguageRefreshPublished" type="button">Ver idiomas publicados</button>
+          </div>
+          <div id="uiLanguagePublished" class="note" hidden></div>
+          <div id="uiLanguageStatus" class="note" aria-live="polite">Todavía no hay una propuesta de traducción abierta.</div>
+          <p class="small-muted">Este ajuste traduce la interfaz de Taniuk Lab. No agrega lenguas al catálogo Taniuk: esas se siguen administrando mediante su hoja de idiomas en Google Sheets.</p>
+        </div>
+        <div id="uiLanguageEditor" class="panel ui-language-editor" hidden></div>
+      </section>
+
+      <!-- PROYECTOS Y SESIONES -->
+      <section class="view" id="view-sessions">
+        <div class="page-title"><p class="eyebrow">ESPACIO DE TRABAJO LOCAL</p><h1>Mis proyectos</h1><p>Cada importación o encargo puede mantenerse como una sesión independiente. Puedes alternar entre proyectos sin exportar ni cerrar el trabajo anterior.</p></div>
+        <div class="panel-lite"><strong>Guardado local automático y manual.</strong><span class="small-muted"> Los proyectos permanecen en este navegador y dispositivo. Exporta un paquete TLAB para trasladarlos o conservar una copia fuera del dispositivo.</span></div>
+        <div id="workspaceStorageInfo" class="note" aria-live="polite"></div>
+        <div class="workspace-tools toolbar">
+          <label>Buscar proyecto<input id="workspaceSearch" type="search" placeholder="Nombre o tipo de trabajo"></label>
+          <label>Tipo<select id="workspaceTypeFilter"><option value="">Todos los proyectos</option><option value="catalog">Colaboraciones Taniuk</option><option value="virgula">Vírgula</option><option value="tracks">Revisión de grabaciones</option><option value="project">Listas y textos</option><option value="audio">Audio</option><option value="concept">Recursos multimedia</option></select></label>
+          <label class="button secondary file-button">Importar respaldo TLAB<input id="workspaceBackupFile" type="file" accept=".tlab.zip,.zip,application/zip"></label>
+        </div>
+        <div id="workspaceLibrary" class="workspace-library"></div>
+      </section>
+
+      <!-- INICIO -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">LABORATORIO DE HERRAMIENTAS LINGÜÍSTICAS</p>
+            <h1>Construyendo comunidad,<br><em>preservando nuestras lenguas.</em></h1>
+            <p>Taniuk Lab es una herramienta diseñada para la gestión de los materiales lingüísticos asociados con Taniuk y Vírgula. Abierto para proyectos independientes.</p>
+            <div class="hero-actions">
+              <button class="button primary" data-go="catalog">Preparar una plantilla</button>
+              <button class="button secondary" data-go="projects">Crear un proyecto propio</button>
+            </div>
+          </div>
+          <img class="hero-art" src="assets/taniuk-lab.svg" alt="Símbolo de Taniuk Lab: una mano escribe sobre un soporte junto a un recipiente de tinta">
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">ESPACIOS DE TRABAJO</p><h2>¿Qué necesitas hacer?</h2></div></div>
+        <div class="tool-grid">
+          <button class="tool-card" data-go="catalog"><span class="tool-symbol">▤</span><strong>Preparar una plantilla de Taniuk</strong><span>Palabras nuevas, lenguas específicas o traducciones de registros existentes.</span><b>Trabajar con el catálogo →</b></button>
+          <button class="tool-card" data-go="virgula"><span class="tool-symbol">文</span><strong>Traducir Vírgula</strong><span>Importar la plantilla CSV, traducir, revisar variables y generar el paquete de idioma.</span><b>Traducir la interfaz →</b></button>
+          <button class="tool-card" data-go="tracks"><span class="tool-symbol">♫</span><strong>Revisar grabaciones</strong><span>Contrastar los clips de Vírgula con su lista de trabajo y corregir las etiquetas.</span><b>Revisar un ZIP →</b></button>
+          <button class="tool-card" data-go="projects"><span class="tool-symbol">文</span><strong>Crear listas y textos</strong><span>Vincular palabras, frases, prosa o verso entre dos lenguas.</span><b>Crear proyecto →</b></button>
+          <button class="tool-card" data-go="audio"><span class="tool-symbol">◖</span><strong>Procesar audio</strong><span>Escuchar, filtrar, atenuar ruidos de bajo nivel y exportar una copia.</span><b>Procesar un audio →</b></button>
+          <button class="tool-card" data-go="resources"><span class="tool-symbol">▧</span><strong>Relacionar recursos</strong><span>Describir imágenes en varias lenguas y asociar audio, enlaces y documentos.</span><b>Crear ficha multimedia →</b></button>
+        </div>
+        <div class="principle-strip"><strong>Una regla del laboratorio</strong><span>Usa y comparte de manera gratuita y responsable, cada lengua es propiedad de sus hablantes y deben tratarse con respeto a sus comunidades</span></div>
+      </section>
+
+      <!-- CATALOGO -->
+      <section class="view" id="view-catalog">
+        <div class="page-title"><p class="eyebrow">INTERCAMBIO CON EL CATÁLOGO</p><h1>Plantillas de Taniuk</h1><p>Importa una de las plantillas que ya utiliza el catálogo. El laboratorio conserva sus hojas y encabezados; trabaja sobre los campos correspondientes y prepara el archivo para devolverlo.</p></div>
+        <div class="upload-drop panel">
+          <div class="drop-icon">▤</div>
+          <div><strong>Importar plantilla de colaboración</strong><p>Selecciona individualmente el XLSX que te compartieron. Taniuk Lab inspeccionará sus hojas, columnas e idiomas; no necesitas elegir un tipo de plantilla.</p></div>
+          <label class="button primary file-button">Seleccionar archivo XLSX<input id="catalogFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+        </div>
+        <div class="panel-lite"><strong>Una plantilla por colaboración.</strong><span class="small-muted"> Cada solicitud puede tener una configuración diferente. El archivo recibido determina qué campos se muestran y qué información se devuelve.</span></div>
+        <div class="toolbar panel-lite"><label style="flex:1;min-width:260px">O importar desde un enlace público de Drive<input id="catalogDriveUrl" type="url" placeholder="https://drive.google.com/file/d/…"></label><button class="button secondary" id="catalogDriveImport">Leer enlace</button><span class="small-muted">Si Google impide la lectura directa desde el navegador, descarga el XLSX y selecciónalo arriba.</span></div>
+        <div id="catalogWorkspace" class="workspace panel" hidden></div>
+      </section>
+
+      <!-- VIRGULA -->
+      <section class="view" id="view-virgula">
+        <div class="page-title"><p class="eyebrow">TRADUCCIÓN DE LA INTERFAZ</p><h1>Traducir Vírgula</h1><p>Importa la plantilla CSV que se descarga desde Vírgula. Conserva las claves originales, completa las traducciones y prepara tanto el CSV como el paquete JSON instalable.</p></div>
+        <div class="toolbar panel-lite">
+          <label class="button secondary file-button">Importar plantilla CSV<input id="virgulaCsvFile" type="file" accept=".csv,text/csv"></label>
+          <span class="small-muted">Importa el CSV que se descarga desde la versión de Vírgula que vas a traducir. Las claves originales no se modifican.</span>
+        </div>
+        <div id="virgulaWorkspace" class="panel workspace" hidden></div>
+      </section>
+
+      <!-- TRACKS -->
+      <section class="view" id="view-tracks">
+        <div class="page-title"><p class="eyebrow">VÍRGULA → REVISIÓN</p><h1>Revisar grabaciones</h1><p>Abre un ZIP exportado por Vírgula. Taniuk Lab revisa las referencias de los clips frente a la lista de trabajo, permite escuchar cada audio y preparar un paquete corregido.</p></div>
+        <div class="upload-drop panel">
+          <div class="drop-icon">♫</div><div><strong>Importar paquete ZIP de Vírgula</strong><p>Se necesita el archivo <code>fichas.json</code> y los audios de los clips incluidos en el paquete.</p></div>
+          <label class="button primary file-button">Seleccionar ZIP<input id="tracksZipFile" type="file" accept=".zip,application/zip"></label>
+        </div>
+        <div id="tracksWorkspace" class="workspace panel" hidden></div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="view" id="view-projects">
+        <div class="page-title"><p class="eyebrow">TRABAJO INDEPENDIENTE</p><h1>Listas y textos</h1><p>Crea un vocabulario o trabaja con prosa y verso. Las correspondencias se organizan por palabra, frase o línea, sin exigir que el proyecto forme parte de Taniuk.</p></div>
+        <div class="panel project-start">
+          <div class="form-grid">
+            <label>Nombre del proyecto<input id="projectName" type="text" placeholder="Ej. Vocabulario de plantas"></label>
+            <label>Tipo de trabajo<select id="projectKind"><option value="list">Lista de palabras o expresiones</option><option value="text">Texto en prosa o verso</option></select></label>
+            <label>Lengua de origen<input id="sourceLanguage" type="text" placeholder="Ej. Wixárika"></label>
+            <label>Lengua de traducción<input id="targetLanguage" type="text" placeholder="Ej. Español"></label>
+          </div>
+          <div class="context-help-row">
+            <details class="help-tip">
+              <summary aria-label="Ayuda general sobre este formulario" title="Ayuda">?</summary>
+              <div><strong>Sobre este proyecto</strong><br><b>Lengua de origen</b> es la lengua del material inicial. <b>Lengua de traducción</b> es aquella a la que se quiere traducir; puedes trabajar con varias lenguas de destino en un mismo proyecto. <b>Unidad de trabajo</b> es cada elemento que se procesa por separado: una palabra, expresión, frase, párrafo o verso. Cada renglón del texto se convierte en una unidad.</div>
+            </details>
+          </div>
+          <label>Texto de origen <span class="small-muted">(una palabra, frase o línea por renglón)</span><textarea id="projectSource" rows="6" placeholder="Escribe o pega aquí el vocabulario o el texto…"></textarea></label>
+          <div class="toolbar"><label class="button secondary file-button">Importar texto<input id="projectTextFile" type="file" accept=".txt,.md,text/plain,text/markdown"></label><label class="button secondary file-button">Abrir proyecto TLAB<input id="projectPackageFile" type="file" accept=".tlab.zip,.zip,application/zip"></label><button class="button primary" id="buildSegments">Crear unidades de trabajo</button><span class="small-muted">Los saltos de línea se conservan para trabajar por párrafos, frases o versos.</span></div>
+          <div id="savedProjects" class="saved-projects" aria-live="polite"></div>
+        </div>
+        <div id="projectEditor" class="panel workspace" hidden></div>
+      </section>
+
+      <!-- AUDIO -->
+      <section class="view" id="view-audio">
+        <div class="page-title"><p class="eyebrow">PROCESAMIENTO DE MATERIALES SONOROS</p><h1>Procesamiento de audio</h1><p>Trabaja con audios de Vírgula o con archivos externos. Esta primera versión ofrece filtros básicos y conserva el archivo original.</p></div>
+        <div class="panel">
+          <div class="toolbar"><label class="button secondary file-button">Abrir audio<input id="audioFile" type="file" accept="audio/*"></label><span class="small-muted" id="audioFileName">No hay un audio cargado.</span></div>
+          <div class="audio-columns">
+            <div><h3>Original</h3><audio id="audioOriginal" controls></audio></div>
+            <div><h3>Vista procesada</h3><audio id="audioProcessed" controls></audio><p class="small-muted" id="audioProcessedLabel">Todavía no se ha generado una versión procesada.</p></div>
+          </div>
+          <div class="filter-grid">
+            <label>Filtro pasa-altas <output id="highpassValue">80 Hz</output><input id="highpass" type="range" min="20" max="300" value="80" step="5"></label>
+            <label>Filtro pasa-bajas <output id="lowpassValue">12 000 Hz</output><input id="lowpass" type="range" min="2500" max="18000" value="12000" step="250"></label>
+            <label>Ganancia <output id="gainValue">0 dB</output><input id="gain" type="range" min="-12" max="12" value="0" step="1"></label>
+            <label>Atenuar sonido de bajo nivel <output id="gateValue">-54 dB</output><input id="gate" type="range" min="-75" max="-25" value="-54" step="1"></label>
+          </div>
+          <p class="note warning-note">La atenuación de bajo nivel funciona como una puerta de ruido sencilla; puede afectar sonidos suaves. No sustituye una restauración espectral ni elimina todo el ruido ambiental.</p>
+          <div class="toolbar"><button class="button primary" id="processAudio" disabled>Procesar una copia</button><button class="button secondary" id="shareProcessed" disabled>Compartir / descargar WAV</button></div>
+        </div>
+        <div class="panel">
+          <h2>Transcripción y dictado</h2>
+          <p class="small-muted">Puedes escribir la transcripción mientras escuchas el audio. Si el navegador ofrece reconocimiento de voz, también puedes dictar desde el micrófono; no transcribe automáticamente el archivo cargado.</p>
+          <div class="toolbar"><label>Lengua del dictado<input id="dictationLang" type="text" value="es-MX" placeholder="Ej. es-MX, en-US"></label><button class="button secondary" id="startDictation">● Iniciar dictado</button><button class="button ghost" id="stopDictation" disabled>Detener</button></div>
+          <textarea id="transcriptText" rows="7" placeholder="La transcripción aparecerá aquí o puedes escribirla manualmente…"></textarea>
+          <div class="toolbar"><button class="button secondary" id="downloadTranscript">Descargar transcripción TXT</button><button class="button ghost" id="shareTranscript">Compartir transcripción</button></div>
+          <p id="dictationStatus" class="small-muted" aria-live="polite">El dictado depende de las capacidades del navegador y de las lenguas disponibles.</p>
+        </div>
+      </section>
+
+      <!-- CONCEPTOS Y RECURSOS -->
+      <section class="view" id="view-resources">
+        <div class="page-title"><p class="eyebrow">TRABAJO MULTIMEDIA INDEPENDIENTE</p><h1>Construir un concepto</h1><p>Relaciona un referente con expresiones de distintas lenguas. La imagen y los enlaces pueden compartirse entre las expresiones; cada pronunciación y audio pertenece a su expresión concreta.</p></div>
+        <div class="panel">
+          <div class="form-grid">
+            <label>Nombre de referencia<input id="resourceName" type="text" placeholder="Ej. Casa, una planta, una actividad"></label>
+            <label>Notas generales<textarea id="resourceGeneralNotes" rows="2" placeholder="Contexto o información compartida"></textarea></label>
+          </div>
+          <label>Imagen o imágenes de referencia<input id="resourceImage" type="file" accept="image/*" multiple></label>
+          <div id="resourceImagePreview" class="media-preview-grid"></div>
+          <label>Enlaces relacionados <span class="small-muted">(uno por línea)</span><textarea id="resourceLinks" rows="3" placeholder="https://…"></textarea></label>
+          <label>Otros archivos de referencia <span class="small-muted">(documentos, videos y materiales complementarios)</span><input id="resourceFiles" type="file" multiple></label>
+          <div id="resourceFilesPreview" class="file-list-preview"></div>
+          <div class="section-heading compact"><div><p class="eyebrow">EXPRESIONES LINGÜÍSTICAS</p><h2>Una o varias lenguas</h2></div><button class="button secondary" id="addConceptExpression">＋ Agregar expresión</button></div>
+          <p class="small-muted">Cada fila representa una expresión. Puedes agregar más de una expresión por lengua, variantes, descripciones y audios independientes.</p>
+          <div id="conceptExpressions" class="concept-expression-list"></div>
+          <div class="toolbar"><button class="button primary" id="exportResource">Preparar paquete del concepto</button><button class="button secondary" id="shareResource">Compartir paquete</button><label class="button secondary file-button">Abrir paquete TLAB<input id="conceptPackageFile" type="file" accept=".tlab.zip,.zip,application/zip"></label></div>
+          <p class="small-muted" id="resourceStatus">Los archivos y sus relaciones se incluirán en un paquete portable. No se incorporan automáticamente al catálogo.</p>
+        </div>
+      </section>
+
+      <footer class="footer"><span>Taniuk Lab · Prototipo de trabajo 0.3.8</span><span>Los materiales se procesan localmente en el navegador, salvo los servicios del propio navegador que el usuario active.</span></footer>
+    </main>
+  </div>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="src/xlsx-lite.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
