@@ -432,3 +432,93 @@ html[data-theme="contrast"] #workspaceSaveState{color:#ffff00!important}
 }
 .top-actions #renameWorkspaceBtn:not(:disabled):hover{background:rgba(255,255,255,.16)}
 html[data-theme="contrast"] .top-actions #renameWorkspaceBtn{color:#ffff00!important;border-color:#ffff00!important;background:#000!important}
+
+
+/* 0.3.9 · Reorganización del encabezado en orientación vertical.
+   Solo afecta pantallas estrechas en portrait; escritorio y horizontal conservan su diseño. */
+@media screen and (max-width:740px) and (orientation:portrait){
+  .topbar{
+    height:auto;
+    min-height:0;
+    padding:12px 12px 10px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+    justify-content:stretch;
+    gap:10px;
+    position:relative;
+  }
+  .brand{
+    min-width:0;
+    gap:10px;
+  }
+  .brand>div{min-width:0}
+  .brand-mark{
+    width:42px;
+    height:42px;
+    flex:0 0 42px;
+  }
+  .brand strong{
+    font-size:.98rem;
+    line-height:1.2;
+  }
+  .brand span{
+    max-width:260px;
+    font-size:.68rem;
+    line-height:1.25;
+    white-space:normal;
+  }
+  .top-actions{
+    width:100%;
+    min-width:0;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    gap:7px;
+  }
+  .top-actions .connection{display:none}
+  .top-actions #workspaceSaveState{
+    display:flex;
+    grid-column:1 / -1;
+    align-items:center;
+    min-width:0;
+    min-height:22px;
+    font-size:.72rem;
+    line-height:1.25;
+    white-space:normal;
+  }
+  .top-actions #saveWorkspaceBtn,
+  .top-actions #saveWorkspaceVersionBtn,
+  .top-actions #renameWorkspaceBtn,
+  .top-actions #undoWorkspaceBtn,
+  .top-actions #redoWorkspaceBtn,
+  .top-actions #installBtn{
+    width:100%;
+    min-width:0;
+    max-width:none;
+    min-height:40px;
+    padding:8px 7px;
+    font-size:.76rem;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .top-actions .history-button{
+    min-width:0;
+    gap:5px;
+  }
+  .top-actions .history-button span:last-child{
+    white-space:normal;
+  }
+  .top-actions #installBtn[hidden]{display:none}
+  .layout{
+    display:block;
+    min-height:calc(100vh - 66px);
+  }
+  .sidebar{
+    position:sticky;
+    top:0;
+    z-index:19;
+  }
+}
