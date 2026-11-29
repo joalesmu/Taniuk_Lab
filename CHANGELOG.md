@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.3.9 · Encabezado adaptable en orientación vertical
+- Se reorganiza la barra superior en teléfonos en orientación vertical: identidad y estado arriba; guardar y crear respaldo en una fila; renombrar, deshacer y rehacer en filas accesibles.
+- Se evita que los controles se compriman o queden fuera del ancho disponible.
+- La navegación lateral conserva su desplazamiento horizontal y permanece accesible al desplazarse por la página.
+- Los estilos solo se aplican a pantallas de hasta 740 px en orientación vertical. La presentación horizontal y de escritorio permanece sin cambios.
+- Se actualiza la caché del service worker para que los dispositivos reciban los estilos nuevos.
+
 ## 0.3.8 · Corrección del bloqueo del visor de traducción
 - Se corrige el tratamiento de nodos de texto que solo contienen espacios o saltos de línea. Ya no se concatenan como prefijo y sufijo solapados, evitando que su contenido crezca de forma repetitiva.
 - El observador de cambios de idioma deja de recorrer todo el documento después de cada mutación. Procesa únicamente nodos y subárboles añadidos o modificados.

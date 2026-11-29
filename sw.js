@@ -1,4 +1,4 @@
-const CACHE = 'taniuk-lab-0.3.8';
+const CACHE = 'taniuk-lab-0.3.9';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './src/styles.css', './src/xlsx-lite.js', './src/storage.js', './src/app.js',
